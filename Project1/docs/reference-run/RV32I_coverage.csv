@@ -1,0 +1,41 @@
+﻿Group,Mnemonic,In reference .isa,Suggested check,Team implementation / origin,Test ID,Actual state or log,Status
+Register ALU,ADD,Yes,"x1=5, x2=7 -> 12. Also check 0xffffffff + 1 -> 0 and x0 writes.",Local MPACT-Sim codelab modules (codelab-deps.txt),T01,T01 pc=0x1004 x3=0xc,PASS
+Register ALU,SUB,Yes,0 - 1 -> 0xffffffff,Local MPACT-Sim codelab modules (codelab-deps.txt),T02,T02 pc=0x1004 x3=0xffffffff,PASS
+Register ALU,SLL,Yes,1 shifted by 33 -> 2 (use low five bits),Local MPACT-Sim codelab modules (codelab-deps.txt),T03,T03 pc=0x1004 x3=0x2,PASS
+Register ALU,SLT,No,signed 0xffffffff < 1 -> 1,Local MPACT-Sim codelab modules (codelab-deps.txt),T04,T04 pc=0x1004 x3=0x1,PASS
+Register ALU,SLTU,Yes,unsigned 0xffffffff < 1 -> 0,Local MPACT-Sim codelab modules (codelab-deps.txt),T05,T05 pc=0x1004 x3=0x0,PASS
+Register ALU,XOR,Yes,0x55 XOR 0x0f -> 0x5a,Local MPACT-Sim codelab modules (codelab-deps.txt),T06,T06 pc=0x1004 x3=0x5a,PASS
+Register ALU,SRL,No,0x80000000 logically shifted right by 1 -> 0x40000000,Local MPACT-Sim codelab modules (codelab-deps.txt),"T07, T48",T07 pc=0x1004 x3=0x40000000 | T48 pc=0x1004 x3=0x1,PASS
+Register ALU,SRA,No,0x80000000 arithmetically shifted right by 1 -> 0xc0000000,Local MPACT-Sim codelab modules (codelab-deps.txt),"T08, T47",T08 pc=0x1004 x3=0xc0000000 | T47 pc=0x1004 x3=0x80000001,PASS
+Register ALU,OR,Yes,0x50 OR 0x0f -> 0x5f,Local MPACT-Sim codelab modules (codelab-deps.txt),T09,T09 pc=0x1004 x3=0x5f,PASS
+Register ALU,AND,Yes,0x55 AND 0x0f -> 5,Local MPACT-Sim codelab modules (codelab-deps.txt),T10,T10 pc=0x1004 x3=0x5,PASS
+Immediate ALU,ADDI,Yes,1 + sign-extended immediate -1 -> 0,Local MPACT-Sim codelab modules (codelab-deps.txt),T11,T11 pc=0x1004 x3=0x0,PASS
+Immediate ALU,SLTI,No,signed 0 < -1 -> 0,Local MPACT-Sim codelab modules (codelab-deps.txt),"T12, T52",T12 pc=0x1004 x3=0x0 | T52 pc=0x1004 x3=0x1,PASS
+Immediate ALU,SLTIU,No,unsigned 0 < sign-extended immediate -1 -> 1,Local MPACT-Sim codelab modules (codelab-deps.txt),"T13, T51",T13 pc=0x1004 x3=0x1 | T51 pc=0x1004 x3=0x1,PASS
+Immediate ALU,XORI,Yes,0x55 XOR immediate -1 -> 0xffffffaa,Local MPACT-Sim codelab modules (codelab-deps.txt),T14,T14 pc=0x1004 x3=0xffffffaa,PASS
+Immediate ALU,ORI,Yes,0x50 OR immediate 15 -> 0x5f,Local MPACT-Sim codelab modules (codelab-deps.txt),T15,T15 pc=0x1004 x3=0x5f,PASS
+Immediate ALU,ANDI,Yes,0x55 AND immediate 15 -> 5,Local MPACT-Sim codelab modules (codelab-deps.txt),T16,T16 pc=0x1004 x3=0x5,PASS
+Immediate ALU,SLLI,Yes,1 shifted left by 31 -> 0x80000000,Local MPACT-Sim codelab modules (codelab-deps.txt),"T17, T49",T17 pc=0x1004 x3=0x80000000 | T49 pc=0x1004 x3=0xdeadbeef,PASS
+Immediate ALU,SRLI,Yes,0xffffffff logically shifted right by 31 -> 1,Local MPACT-Sim codelab modules (codelab-deps.txt),T18,T18 pc=0x1004 x3=0x1,PASS
+Immediate ALU,SRAI,Yes,0xffffffff arithmetically shifted right by 31 -> 0xffffffff,Local MPACT-Sim codelab modules (codelab-deps.txt),"T19, T50",T19 pc=0x1004 x3=0xffffffff | T50 pc=0x1004 x3=0xf8123456,PASS
+Upper immediate,LUI,Yes,immediate field 0x80001 -> 0x80001000,Local MPACT-Sim codelab modules (codelab-deps.txt),T20,T20 pc=0x1004 x3=0x80001000,PASS
+Upper immediate,AUIPC,Yes,at PC 0x80000000 with immediate field 1 -> 0x80001000,Local MPACT-Sim codelab modules (codelab-deps.txt),"T21, T53",T21 pc=0x80000004 x3=0x80001000 | T53 pc=0xfffff004 x3=0x0,PASS
+Jump,JAL,Yes,"PC=0x1000, offset=8 -> rd=0x1004, next PC=0x1008",Local MPACT-Sim codelab modules (codelab-deps.txt),"T22, T54, T55, T56, T67",T22 pc=0x1008 x3=0x1004 | T54 pc=0x800 x3=0x1004 | T55 pc=0x1000 | T56 pc=0x81000 x3=0x1004 | T67 pc=0x1004 cause=0,PASS
+Jump,JALR,Yes,"PC=0x1000, rs1=0x2001, imm=0 -> rd=0x1004, next PC=0x2000",Local MPACT-Sim codelab modules (codelab-deps.txt),"T23, T57, T68",T23 pc=0x2000 x3=0x1004 | T57 pc=0x2000 x1=0x1004 | T68 pc=0x1004 cause=0,PASS
+Branch,BEQ,Yes,"a=1, b=1 -> taken. Change b to 2 -> fall through.",Local MPACT-Sim codelab modules (codelab-deps.txt),"T24, T25, T69",T24 pc=0xff8 | T25 pc=0x1004 | T69 pc=0x1004 cause=0,PASS
+Branch,BNE,Yes,"loop counter 3,2,1 -> taken, 0 -> fall through",Local MPACT-Sim codelab modules (codelab-deps.txt),"T26, T27, T58, T59",T26 pc=0xff8 | T27 pc=0x1004 | T58 pc=0x1800 | T59 pc=0x1004,PASS
+Branch,BLT,Yes,signed -1 < 1 -> taken. Reverse operands -> fall through.,Local MPACT-Sim codelab modules (codelab-deps.txt),"T28, T29",T28 pc=0xff8 | T29 pc=0x1004,PASS
+Branch,BGE,Yes,signed -1 >= 1 -> fall through. Equal values -> taken.,Local MPACT-Sim codelab modules (codelab-deps.txt),"T30, T31",T30 pc=0xff8 | T31 pc=0x1004,PASS
+Branch,BLTU,Yes,unsigned 0xffffffff < 1 -> fall through. Reverse operands -> taken.,Local MPACT-Sim codelab modules (codelab-deps.txt),"T32, T33",T32 pc=0xff8 | T33 pc=0x1004,PASS
+Branch,BGEU,Yes,unsigned 0xffffffff >= 1 -> taken. Reverse operands -> fall through.,Local MPACT-Sim codelab modules (codelab-deps.txt),"T34, T35",T34 pc=0xff8 | T35 pc=0x1004,PASS
+Load,LB,Yes,byte 0x80 -> 0xffffff80,Local MPACT-Sim codelab modules (codelab-deps.txt),"T36, T60",T36 pc=0x1004 x3=0xffffff80 | T60 pc=0x1004 x3=0xffffffaa,PASS
+Load,LH,Yes,aligned halfword 0x8001 -> 0xffff8001,Local MPACT-Sim codelab modules (codelab-deps.txt),"T37, T61",T37 pc=0x1004 x3=0xffff8001 | T61 pc=0x1004 x3=0xffffaabb,PASS
+Load,LW,Yes,aligned word 0x80000001 -> 0x80000001,Local MPACT-Sim codelab modules (codelab-deps.txt),"T38, T64, T65, T70",T38 pc=0x1004 x3=0x80000001 | T64 pc=0x1004 | T65 pc=0x1004 cause=4 | T70 pc=0x1004 cause=4,PASS
+Load,LBU,Yes,byte 0x80 -> 0x00000080,Local MPACT-Sim codelab modules (codelab-deps.txt),T39,T39 pc=0x1004 x3=0x80,PASS
+Load,LHU,Yes,aligned halfword 0x8001 -> 0x00008001,Local MPACT-Sim codelab modules (codelab-deps.txt),T40,T40 pc=0x1004 x3=0x8001,PASS
+Store,SB,Yes,"write 0x123456ab at address A -> byte 0xab, adjacent bytes unchanged",Local MPACT-Sim codelab modules (codelab-deps.txt),"T41, T62",T41 pc=0x1004 mem[0x3000]=0xaabbccab | T62 pc=0x1004 mem[0x3000]=0xaabbeedd,PASS
+Store,SH,Yes,"write 0x123456ab at aligned A -> halfword 0x56ab, adjacent bytes unchanged",Local MPACT-Sim codelab modules (codelab-deps.txt),"T42, T63, T66",T42 pc=0x1004 mem[0x3000]=0xaabb56ab | T63 pc=0x1004 mem[0x3000]=0x56abccdd | T66 pc=0x1004 cause=6,PASS
+Store,SW,Yes,write 0x123456ab at aligned A -> read back 0x123456ab,Local MPACT-Sim codelab modules (codelab-deps.txt),T43,T43 pc=0x1004 mem[0x3000]=0x123456ab,PASS
+Ordering / system,FENCE,Yes,"document ordering assumptions, verify PC advances by 4 and GPRs are preserved in sequential model",Local MPACT-Sim codelab modules (codelab-deps.txt),T44,T44 pc=0x1004,PASS
+Ordering / system,ECALL,No,verify environment-call handling or a documented unsupported case. Record trap or handler evidence.,Local MPACT-Sim codelab modules (codelab-deps.txt),T45,T45 pc=0x1004 cause=8,PASS
+Ordering / system,EBREAK,Yes,verify breakpoint/trap handling in the chosen execution environment. Record the observed stop or trap.,Local MPACT-Sim codelab modules (codelab-deps.txt),T46,T46 pc=0x1004 cause=3,PASS

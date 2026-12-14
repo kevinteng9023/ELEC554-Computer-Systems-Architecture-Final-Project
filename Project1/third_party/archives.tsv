@@ -1,0 +1,17 @@
+archive	sha256	upstream
+07b997e11d6aafeb3839f5085708907b03a98e64.tar.gz	328d12af2db694d5ba714872308c60a290a285aad9dcdddd42a41eeccd651913	https://github.com/google/mpact-sim/archive/07b997e11d6aafeb3839f5085708907b03a98e64.tar.gz
+20240116.1.tar.gz	3c743204df78366ad2eaf236d6631d83f6bc928d1705dd0000b872e53b73dc6a	https://github.com/abseil/abseil-cpp/archive/refs/tags/20240116.1.tar.gz
+antlr-4.13.1-complete.jar	bc13a9c57a8dd7d5196888211e5ede657cb64a3ce968608697e4f668251a8487	https://www.antlr.org/download/antlr-4.13.1-complete.jar
+antlr4-cpp-runtime-4.13.1-source.zip	d350e09917a633b738c68e1d6dc7d7710e91f4d6543e154a78bb964cfd8eb4de	https://www.antlr.org/download/antlr4-cpp-runtime-4.13.1-source.zip
+bazel-skylib-1.3.0.tar.gz	74d544d96f4a5bb630d465ca8bbcfe231e3594e5aae57e1edbf17a6eb3ca2506	https://mirror.bazel.build/github.com/bazelbuild/bazel-skylib/releases/download/1.3.0/bazel-skylib-1.3.0.tar.gz
+c8c38f8c710cbbf834283e4777916b68261b359c.zip	5f862a44bbd032e1b48ed53c9c211ba2a1da60e10c5baa01c97369c249299ecb	https://github.com/bazelbuild/rules_cc/archive/c8c38f8c710cbbf834283e4777916b68261b359c.zip
+coverage_output_generator-v2.6.zip	7006375f6756819b7013ca875eab70a541cf7d89142d9c511ed78ea4fefa38af	https://mirror.bazel.build/bazel_coverage_output_generator/releases/coverage_output_generator-v2.6.zip
+d56ccd7b7ad310c32f0200bc51c022f435e00353.tar.gz	d91789e6e8f9437b8f85ace33fe87b94eee510ee68c6c5e5174bec211a1cb29f	https://github.com/google/mpact-riscv/archive/d56ccd7b7ad310c32f0200bc51c022f435e00353.tar.gz
+elfio-3.9.tar.gz	767b269063fc35aba6d361139f830aa91c45dc6b77942f082666876c1aa0be0f	https://github.com/serge1/ELFIO/releases/download/Release_3.9/elfio-3.9.tar.gz
+protobuf-27.0.tar.gz	da288bf1daa6c04d03a9051781caa52aceb9163586bff9aa6cfb12f69b9395aa	https://github.com/protocolbuffers/protobuf/releases/download/v27.0/protobuf-27.0.tar.gz
+re2-2023-11-01.tar.gz	4e6593ac3c71de1c0f322735bc8b0492a72f66ffccfad76e259fa21c41d27d8a	https://github.com/google/re2/archive/refs/tags/2023-11-01/re2-2023-11-01.tar.gz
+rules_java-6.0.0.tar.gz	469b7f3b580b4fcf8112f4d6d0d5a4ce8e1ad5e21fee67d8e8335d5f8b3debab	https://github.com/bazelbuild/rules_java/releases/download/6.0.0/rules_java-6.0.0.tar.gz
+rules_license-0.0.4.tar.gz	6157e1e68378532d0241ecd15d3c45f6e5cfd98fc10846045509fb2a7cc9e381	https://github.com/bazelbuild/rules_license/releases/download/0.0.4/rules_license-0.0.4.tar.gz
+rules_pkg-0.7.0.tar.gz	8a298e832762eda1830597d64fe7db58178aa84cd5926d76d5b744d6558941c2	https://mirror.bazel.build/github.com/bazelbuild/rules_pkg/releases/download/0.7.0/rules_pkg-0.7.0.tar.gz
+rules_python-0.26.0.tar.gz	9d04041ac92a0985e344235f5d946f71ac543f1b1565f2cdbc9a2aaee8adf55b	https://github.com/bazelbuild/rules_python/releases/download/0.26.0/rules_python-0.26.0.tar.gz
+zlib-1.2.13.tar.xz	d14c38e313afc35a9a8760dadf26042f51ea0f5d154b0630a31da0540107fb98	https://github.com/madler/zlib/releases/download/v1.2.13/zlib-1.2.13.tar.xz

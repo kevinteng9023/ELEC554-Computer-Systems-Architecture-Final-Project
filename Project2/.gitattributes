@@ -1,0 +1,6 @@
+# Preserve the byte sequences recorded in SHA256SUMS on Windows and Linux.
+* -text
+third_party/dist/** binary
+*.pdf binary
+*.elf binary
+*.png binary

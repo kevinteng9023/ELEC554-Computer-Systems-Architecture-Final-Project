@@ -1,0 +1,17 @@
+0x80000000  0x0005008b  mld            w1, 0(x10)
+0x80000004  0x0005a08b  vld            tv1, 0(x11)
+0x80000008  0x0006a88b  vld            lv1, 0(x13)
+0x8000000c  0x0010c08b  mmpy           rv1, w1, tv1
+0x80000010  0x0010d08b  mmpyt          bv1, w1, lv1
+0x80000014  0x0010e10b  outprod        w2, tv1, lv1
+0x80000018  0x0006348b  vst            rv1, 0(x12)
+0x8000001c  0x00073c8b  vst            bv1, 0(x14)
+0x80000020  0x0007910b  mst            w2, 0(x15)
+RV1 = [2, 8, 13]
+BV1 = [5, 7, 10]
+W2 =
+  [2, 4, -2]
+  [-1, -2, 1]
+  [1, 2, -1]
+PASS: all 7 GIM opcodes, 9 issued instructions, 30 bytes read, 66 bytes written
+PASS: all 15 output elements and original W1

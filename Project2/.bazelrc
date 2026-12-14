@@ -1,0 +1,6 @@
+# Build the host and target C++ sources with one toolchain.
+common --noenable_bzlmod
+build --cxxopt=-std=c++17 --host_cxxopt=-std=c++17
+build --cxxopt=-include --cxxopt=stdint.h
+build --host_cxxopt=-include --host_cxxopt=stdint.h
+build --copt=-Wno-unused-function --host_copt=-Wno-unused-function

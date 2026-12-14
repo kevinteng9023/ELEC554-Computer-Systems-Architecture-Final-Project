@@ -1,0 +1,37 @@
+Compiler for GIM
+Figure captions
+
+Figure 1. Instruction count vs. batch size.
+Reload emits four instructions per input vector. Retention emits one matrix
+load for the batch and three instructions per vector. At K = 8, the two
+programs contain 32 and 25 instructions, respectively. Both compute the
+same eight matrix-vector products.
+
+Figure 2. Weight traffic vs. batch size.
+Each matrix load moves nine signed 16-bit weights from shared memory into
+the 3 x 3 processing-element array. Weight traffic grows as 9K elements
+with reload and remains at nine elements with retention. At K = 8, keeping
+the matrix in the array saves 63 weight transfers, or 126 bytes.
+
+Figure 3. Total memory traffic reduction vs. batch size.
+Retention saves 0%, 18.75%, 28.13%, and 32.81% of shared-buffer data bytes
+at K = 1, 2, 4, and 8, respectively. Input and output transfers are identical
+across schedules. At K = 8, these account for 240 bytes, so the 87.5%
+reduction in weight traffic lowers total data traffic from 384 to 258 bytes.
+
+Measurement notes
+The experiment uses the same matrix and the same ordered input vectors for
+both schedules at each batch size. Each vector requires 6 input bytes and
+24 output bytes. Total bytes equal 48K for reload and 18 + 30K for retention.
+The reduction is 100 times the byte difference divided by the reload bytes.
+Figure 3 connects measured batch sizes to guide the eye. The plotted labels
+use rounding to the nearest hundredth of a percentage point, with ties rounded up.
+
+The C++ model counts transfers between the shared buffers and the array.
+These counts exclude instruction fetch, internal forwarding and control
+overhead. They do not establish a runtime speedup or an energy saving.
+
+../../compiler/expected/traffic.csv contains the eight schedule and batch-size combinations.
+../../compiler/expected/outputs.csv contains 15 pairs of output vectors, one pair for each
+batch size and input index. Both schedules matched the integer reference
+for all 30 vectors. schedule_comparison.csv retains unrounded results.

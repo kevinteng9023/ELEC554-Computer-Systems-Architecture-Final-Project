@@ -1,0 +1,10 @@
+PASS: kernel syntax, names, aliases and K
+PASS: exact operand slots and indices for K=1..8
+PASS: zero, identity, nonsymmetric, signed and reset cases
+PASS: int16 limits and int64 sums beyond int32
+PASS: w1 -> w2 -> w1 and selective overwrite
+PASS: uninitialized slots, invalid operands and missing stores
+PASS: buffer dimensions and numeric input checks
+PASS: 800 random batches, both schedules, seed 554
+PASS: 8/8 C++ test groups
+PASS: both hand-written K=2 listings and 5 CLI rejection cases

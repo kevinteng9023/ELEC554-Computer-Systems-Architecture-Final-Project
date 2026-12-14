@@ -1,0 +1,10 @@
+# One shared matrix, two independent vectors, three results.
+mld w1, 0(x10)
+vld tv1, 0(x11)
+vld lv1, 0(x13)
+mmpy rv1, w1, tv1
+mmpyt bv1, w1, lv1
+outprod w2, tv1, lv1
+vst rv1, 0(x12)
+vst bv1, 0(x14)
+mst w2, 0(x15)

@@ -1,0 +1,171 @@
+// ELEC 554 changes adapt the MPACT-Sim codelab for the combined RV32I and GIM simulator.
+// This declares the decoder.
+decoder RiscV32I {
+  // The namespace in which code will be generated.
+  namespace mpact::sim::codelab;
+  // The name (including any namespace qualifiers) of the opcode enum type.
+  opcode_enum = "OpcodeEnum";
+  // Include files specific to this decoder.
+  includes {
+    #include "sim/riscv_isa_decoder/riscv32i_decoder.h"
+  }
+  // Instruction groups for which to generate decode functions.
+  RiscVInst32;
+};
+
+// The generic RiscV 32 bit instruction format.
+format Inst32Format[32] {
+  fields:
+    unsigned bits[25];
+    unsigned opcode[7];
+};
+
+// Exercise 2 format.
+// ELEC 554: R-type fields run from bit 31 (func7) to bit 0 (opcode).
+format RType[32] : Inst32Format {
+  fields:
+    unsigned func7[7];
+    unsigned rs2[5];
+    unsigned rs1[5];
+    unsigned func3[3];
+    unsigned rd[5];
+    unsigned opcode[7];
+};
+// End of Exercise 2 format.
+
+// RiscV 32 bit instruction format used by a number of instructions
+// needing a 12 bit immediate, including CSR instructions.
+format IType[32] : Inst32Format {
+  fields:
+    signed imm12[12];
+    unsigned rs1[5];
+    unsigned func3[3];
+    unsigned rd[5];
+    unsigned opcode[7];
+};
+
+// Exercise 3 format.
+format UType[32] : Inst32Format {
+  fields:
+    unsigned uimm20[20];
+    unsigned rd[5];
+    unsigned opcode[7];
+};
+// End of Exercise 3 format.
+
+// Exercise 4 formats.
+// ELEC 554: B offsets use instruction bits 31, 7, 30:25 and 11:8, then a zero.
+format BType[32] : Inst32Format {
+  fields:
+    unsigned hi[7];
+    unsigned rs2[5];
+    unsigned rs1[5];
+    unsigned func3[3];
+    unsigned lo[5];
+    unsigned opcode[7];
+  overlays:
+    signed branch_offset[13] = hi[6], lo[0], hi[5..0], lo[4..1], 0b0;
+};
+// JAL rearranges the signed displacement and omits its low zero bit.
+format JType[32] : Inst32Format {
+  fields:
+    unsigned j20[1];
+    unsigned j10_1[10];
+    unsigned j11[1];
+    unsigned j19_12[8];
+    unsigned rd[5];
+    unsigned opcode[7];
+  overlays:
+    signed jump_offset[21] = j20, j19_12, j11, j10_1, 0b0;
+};
+// End of Exercise 4 formats.
+
+// Exercise 5 format.
+format SType[32] : Inst32Format {
+  fields:
+    unsigned hi[7];
+    unsigned rs2[5];
+    unsigned rs1[5];
+    unsigned func3[3];
+    unsigned lo[5];
+    unsigned opcode[7];
+  overlays:
+    signed store_offset[12] = hi, lo;
+};
+// End of Exercise 5 format.
+
+// Loads reuse IType. Shift immediates use RType for their high bits.
+
+// RiscV instruction format used by fence instructions.
+format Fence[32] : Inst32Format {
+  fields:
+    unsigned fm[4];
+    unsigned pred[4];
+    unsigned succ[4];
+    unsigned rs1[5];
+    unsigned func3[3];
+    unsigned rd[5];
+    unsigned opcode[7];
+};
+
+// This defines the RiscVInst32 instruction group which defines the encoding
+// of the RiscV instructions we care about.
+instruction group RiscVInst32[32] : Inst32Format {
+  mld : IType : opcode == 0x0b, func3 == 0;
+  mst : IType : opcode == 0x0b, func3 == 1;
+  vld : IType : opcode == 0x0b, func3 == 2;
+  vst : IType : opcode == 0x0b, func3 == 3;
+  mmpy : RType : opcode == 0x0b, func3 == 4, func7 < 1;
+  mmpyt : RType : opcode == 0x0b, func3 == 5, func7 < 1;
+  outprod : RType : opcode == 0x0b, func3 == 6, func7 < 1;
+  add    : RType : opcode == 0x33, func3 == 0, func7 == 0x00;
+  sub    : RType : opcode == 0x33, func3 == 0, func7 == 0x20;
+  sll    : RType : opcode == 0x33, func3 == 1, func7 == 0x00;
+  slt    : RType : opcode == 0x33, func3 == 2, func7 == 0x00;
+  sltu   : RType : opcode == 0x33, func3 == 3, func7 == 0x00;
+  xor    : RType : opcode == 0x33, func3 == 4, func7 == 0x00;
+  srl    : RType : opcode == 0x33, func3 == 5, func7 == 0x00;
+  sra    : RType : opcode == 0x33, func3 == 5, func7 == 0x20;
+  or     : RType : opcode == 0x33, func3 == 6, func7 == 0x00;
+  and    : RType : opcode == 0x33, func3 == 7, func7 == 0x00;
+
+  addi   : IType : opcode == 0x13, func3 == 0;
+  slti   : IType : opcode == 0x13, func3 == 2;
+  sltiu  : IType : opcode == 0x13, func3 == 3;
+  xori   : IType : opcode == 0x13, func3 == 4;
+  ori    : IType : opcode == 0x13, func3 == 6;
+  andi   : IType : opcode == 0x13, func3 == 7;
+  slli   : RType : opcode == 0x13, func3 == 1, func7 == 0x00;
+  srli   : RType : opcode == 0x13, func3 == 5, func7 == 0x00;
+  srai   : RType : opcode == 0x13, func3 == 5, func7 == 0x20;
+
+  lui    : UType : opcode == 0x37;
+  auipc  : UType : opcode == 0x17;
+  jal    : JType : opcode == 0x6f;
+  jalr   : IType : opcode == 0x67, func3 == 0;
+  beq    : BType : opcode == 0x63, func3 == 0;
+  bne    : BType : opcode == 0x63, func3 == 1;
+  blt    : BType : opcode == 0x63, func3 == 4;
+  bge    : BType : opcode == 0x63, func3 == 5;
+  bltu   : BType : opcode == 0x63, func3 == 6;
+  bgeu   : BType : opcode == 0x63, func3 == 7;
+
+  sb     : SType : opcode == 0x23, func3 == 0;
+  sh     : SType : opcode == 0x23, func3 == 1;
+  sw     : SType : opcode == 0x23, func3 == 2;
+  lb     : IType : opcode == 0x03, func3 == 0;
+  lh     : IType : opcode == 0x03, func3 == 1;
+  lw     : IType : opcode == 0x03, func3 == 2;
+  lbu    : IType : opcode == 0x03, func3 == 4;
+  lhu    : IType : opcode == 0x03, func3 == 5;
+
+  fence  : Fence : opcode == 0x0f, func3 == 0;
+  // bits is the entire instruction above the low seven opcode bits.
+  ecall  : Inst32Format : opcode == 0x73, bits == 0;
+  ebreak : Inst32Format : opcode == 0x73, bits == 0x2000;
+
+  // Original CSR subset for startup code in the supplied ELF.
+  csrs    : IType  : func3 == 0b010, rs1 != 0, opcode == 0b111'0011;
+  csrw_nr : IType  : func3 == 0b001, rd == 0,  opcode == 0b111'0011;
+  csrs_nw : IType  : func3 == 0b010, rs1 == 0, opcode == 0b111'0011;
+};

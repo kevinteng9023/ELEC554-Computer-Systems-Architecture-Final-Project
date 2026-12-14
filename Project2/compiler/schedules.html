@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GIM | Compare weight schedules</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f7;color:#16334a;margin:0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:880px;margin:auto;padding:36px 22px}header{border-bottom:1px solid #c1d0d9;margin-bottom:22px}
+small{font-weight:700;letter-spacing:.08em;font-size:12px}h1{line-height:1.15;margin:12px 0;font-size:clamp(25px,4.4vw,36px)}
+h2{font-size:23px;margin:4px 0 0}h3{margin:24px 0 4px}p{margin:6px 0 18px;color:#435f72}
+input{position:absolute;opacity:0;width:1px;height:1px}label{display:inline-block;cursor:pointer;padding:8px 20px;
+border:1px solid #b6cbd6;border-radius:7px;background:white;margin:0 6px 8px 0;font-weight:600}
+input:focus-visible+label{outline:3px solid #da8f17}input:checked+label{background:#153e53;color:white}
+section{display:none;background:white;padding:22px;border-radius:12px;border:1px solid #d1dfe5;margin-top:8px}
+#b1:checked~.k1,#b2:checked~.k2,#b4:checked~.k4,#b8:checked~.k8{display:block}
+.lead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.lead div:last-child{color:#05685c}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid #e3eaee;text-align:right}
+th:first-child,td:first-child{text-align:left}th{background:#edf3f6}td:nth-child(2){color:#05685c;font-weight:700}
+details{border-top:1px solid #d3e0e6}summary{padding:12px 0;font-weight:600;cursor:pointer}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.pair div{background:#f5f8fa;border:1px solid #d6e3eb;border-radius:8px;padding:9px 0}
+strong{padding:0 12px}pre{font:14px/1.8 ui-monospace,Consolas,monospace;padding:1px 12px;margin:0;white-space:pre-wrap}
+pre span{color:#52677b;margin-right:14px}.load{background:#ffebc4;color:#764009}.reuse{background:#d9f3ea;color:#085d50}
+footer{margin:16px 0;color:#506675;font-size:14px}
+@media(max-width:630px){.pair{grid-template-columns:1fr}main,section{padding:12px}label{padding:7px 12px}
+td,th{padding:5px;font-size:14px}h2{font-size:20px}}
+</style></head><body><main>
+<header><small>ELEC 554 &nbsp; / &nbsp; COMPILER FOR GIM</small>
+<h1>When can the array keep its weights?</h1>
+<p>All K input vectors use one 3 × 3 matrix. Select a batch size and compare the two programs.
+Each output was checked against the integer reference.</p></header>
+<input id="b1" type="radio" name="batch"><label for="b1">K = 1</label><input id="b2" type="radio" name="batch" checked><label for="b2">K = 2</label><input id="b4" type="radio" name="batch"><label for="b4">K = 4</label><input id="b8" type="radio" name="batch"><label for="b8">K = 8</label>
+    <section class="k1">
+      <div class="lead"><div><small>COMPILED KERNEL</small>
+      <h2><code>matvec W X Y 1</code></h2></div>
+      <div><small>WEIGHT TRAFFIC SAVED</small><h2>0.0%</h2></div></div>
+      <table><thead><tr><th>Measured quantity</th><th>Retention</th><th>Reload</th></tr></thead><tbody><tr><td>Instructions</td><td>4</td><td>4</td></tr><tr><td>Matrix loads</td><td>1</td><td>1</td></tr><tr><td>Weight elements</td><td>9</td><td>9</td></tr><tr><td>Input elements</td><td>3</td><td>3</td></tr><tr><td>Output elements</td><td>3</td><td>3</td></tr><tr><td>Total bytes</td><td>48</td><td>48</td></tr></tbody></table>
+      <h3>Compare the emitted instructions</h3>
+      <p>Numbers show the instruction index in each listing. A shaded row marks a matrix load.
+      The reuse annotation occupies no instruction slot.</p><details open>
+          <summary>Input 0 &nbsp; · &nbsp; Y[0] = [2, 8, 13]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="load"><span>00</span>mld w1, W</pre><pre><span>01</span>vld tv1, X[0]</pre><pre><span>02</span>mmpy rv1, w1, tv1</pre><pre><span>03</span>vst rv1, Y[0]</pre></div><div><strong>Reload</strong><pre class="load"><span>00</span>mld w1, W</pre><pre><span>01</span>vld tv1, X[0]</pre><pre><span>02</span>mmpy rv1, w1, tv1</pre><pre><span>03</span>vst rv1, Y[0]</pre></div></div></details></section>
+    <section class="k2">
+      <div class="lead"><div><small>COMPILED KERNEL</small>
+      <h2><code>matvec W X Y 2</code></h2></div>
+      <div><small>WEIGHT TRAFFIC SAVED</small><h2>50.0%</h2></div></div>
+      <table><thead><tr><th>Measured quantity</th><th>Retention</th><th>Reload</th></tr></thead><tbody><tr><td>Instructions</td><td>7</td><td>8</td></tr><tr><td>Matrix loads</td><td>1</td><td>2</td></tr><tr><td>Weight elements</td><td>9</td><td>18</td></tr><tr><td>Input elements</td><td>6</td><td>6</td></tr><tr><td>Output elements</td><td>6</td><td>6</td></tr><tr><td>Total bytes</td><td>78</td><td>96</td></tr></tbody></table>
+      <h3>Compare the emitted instructions</h3>
+      <p>Numbers show the instruction index in each listing. A shaded row marks a matrix load.
+      The reuse annotation occupies no instruction slot.</p><details open>
+          <summary>Input 0 &nbsp; · &nbsp; Y[0] = [2, 8, 13]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="load"><span>00</span>mld w1, W</pre><pre><span>01</span>vld tv1, X[0]</pre><pre><span>02</span>mmpy rv1, w1, tv1</pre><pre><span>03</span>vst rv1, Y[0]</pre></div><div><strong>Reload</strong><pre class="load"><span>00</span>mld w1, W</pre><pre><span>01</span>vld tv1, X[0]</pre><pre><span>02</span>mmpy rv1, w1, tv1</pre><pre><span>03</span>vst rv1, Y[0]</pre></div></div></details><details open>
+          <summary>Input 1 &nbsp; · &nbsp; Y[1] = [3, 9, 16]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>04</span>vld tv1, X[1]</pre><pre><span>05</span>mmpy rv1, w1, tv1</pre><pre><span>06</span>vst rv1, Y[1]</pre></div><div><strong>Reload</strong><pre class="load"><span>04</span>mld w1, W</pre><pre><span>05</span>vld tv1, X[1]</pre><pre><span>06</span>mmpy rv1, w1, tv1</pre><pre><span>07</span>vst rv1, Y[1]</pre></div></div></details></section>
+    <section class="k4">
+      <div class="lead"><div><small>COMPILED KERNEL</small>
+      <h2><code>matvec W X Y 4</code></h2></div>
+      <div><small>WEIGHT TRAFFIC SAVED</small><h2>75.0%</h2></div></div>
+      <table><thead><tr><th>Measured quantity</th><th>Retention</th><th>Reload</th></tr></thead><tbody><tr><td>Instructions</td><td>13</td><td>16</td></tr><tr><td>Matrix loads</td><td>1</td><td>4</td></tr><tr><td>Weight elements</td><td>9</td><td>36</td></tr><tr><td>Input elements</td><td>12</td><td>12</td></tr><tr><td>Output elements</td><td>12</td><td>12</td></tr><tr><td>Total bytes</td><td>138</td><td>192</td></tr></tbody></table>
+      <h3>Compare the emitted instructions</h3>
+      <p>Numbers show the instruction index in each listing. A shaded row marks a matrix load.
+      The reuse annotation occupies no instruction slot.</p><details open>
+          <summary>Input 0 &nbsp; · &nbsp; Y[0] = [2, 8, 13]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="load"><span>00</span>mld w1, W</pre><pre><span>01</span>vld tv1, X[0]</pre><pre><span>02</span>mmpy rv1, w1, tv1</pre><pre><span>03</span>vst rv1, Y[0]</pre></div><div><strong>Reload</strong><pre class="load"><span>00</span>mld w1, W</pre><pre><span>01</span>vld tv1, X[0]</pre><pre><span>02</span>mmpy rv1, w1, tv1</pre><pre><span>03</span>vst rv1, Y[0]</pre></div></div></details><details open>
+          <summary>Input 1 &nbsp; · &nbsp; Y[1] = [3, 9, 16]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>04</span>vld tv1, X[1]</pre><pre><span>05</span>mmpy rv1, w1, tv1</pre><pre><span>06</span>vst rv1, Y[1]</pre></div><div><strong>Reload</strong><pre class="load"><span>04</span>mld w1, W</pre><pre><span>05</span>vld tv1, X[1]</pre><pre><span>06</span>mmpy rv1, w1, tv1</pre><pre><span>07</span>vst rv1, Y[1]</pre></div></div></details><details>
+          <summary>Input 2 &nbsp; · &nbsp; Y[2] = [0, 0, 0]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>07</span>vld tv1, X[2]</pre><pre><span>08</span>mmpy rv1, w1, tv1</pre><pre><span>09</span>vst rv1, Y[2]</pre></div><div><strong>Reload</strong><pre class="load"><span>08</span>mld w1, W</pre><pre><span>09</span>vld tv1, X[2]</pre><pre><span>10</span>mmpy rv1, w1, tv1</pre><pre><span>11</span>vst rv1, Y[2]</pre></div></div></details><details>
+          <summary>Input 3 &nbsp; · &nbsp; Y[3] = [11, 20, 33]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>10</span>vld tv1, X[3]</pre><pre><span>11</span>mmpy rv1, w1, tv1</pre><pre><span>12</span>vst rv1, Y[3]</pre></div><div><strong>Reload</strong><pre class="load"><span>12</span>mld w1, W</pre><pre><span>13</span>vld tv1, X[3]</pre><pre><span>14</span>mmpy rv1, w1, tv1</pre><pre><span>15</span>vst rv1, Y[3]</pre></div></div></details></section>
+    <section class="k8">
+      <div class="lead"><div><small>COMPILED KERNEL</small>
+      <h2><code>matvec W X Y 8</code></h2></div>
+      <div><small>WEIGHT TRAFFIC SAVED</small><h2>87.5%</h2></div></div>
+      <table><thead><tr><th>Measured quantity</th><th>Retention</th><th>Reload</th></tr></thead><tbody><tr><td>Instructions</td><td>25</td><td>32</td></tr><tr><td>Matrix loads</td><td>1</td><td>8</td></tr><tr><td>Weight elements</td><td>9</td><td>72</td></tr><tr><td>Input elements</td><td>24</td><td>24</td></tr><tr><td>Output elements</td><td>24</td><td>24</td></tr><tr><td>Total bytes</td><td>258</td><td>384</td></tr></tbody></table>
+      <h3>Compare the emitted instructions</h3>
+      <p>Numbers show the instruction index in each listing. A shaded row marks a matrix load.
+      The reuse annotation occupies no instruction slot.</p><details open>
+          <summary>Input 0 &nbsp; · &nbsp; Y[0] = [2, 8, 13]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="load"><span>00</span>mld w1, W</pre><pre><span>01</span>vld tv1, X[0]</pre><pre><span>02</span>mmpy rv1, w1, tv1</pre><pre><span>03</span>vst rv1, Y[0]</pre></div><div><strong>Reload</strong><pre class="load"><span>00</span>mld w1, W</pre><pre><span>01</span>vld tv1, X[0]</pre><pre><span>02</span>mmpy rv1, w1, tv1</pre><pre><span>03</span>vst rv1, Y[0]</pre></div></div></details><details open>
+          <summary>Input 1 &nbsp; · &nbsp; Y[1] = [3, 9, 16]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>04</span>vld tv1, X[1]</pre><pre><span>05</span>mmpy rv1, w1, tv1</pre><pre><span>06</span>vst rv1, Y[1]</pre></div><div><strong>Reload</strong><pre class="load"><span>04</span>mld w1, W</pre><pre><span>05</span>vld tv1, X[1]</pre><pre><span>06</span>mmpy rv1, w1, tv1</pre><pre><span>07</span>vst rv1, Y[1]</pre></div></div></details><details>
+          <summary>Input 2 &nbsp; · &nbsp; Y[2] = [0, 0, 0]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>07</span>vld tv1, X[2]</pre><pre><span>08</span>mmpy rv1, w1, tv1</pre><pre><span>09</span>vst rv1, Y[2]</pre></div><div><strong>Reload</strong><pre class="load"><span>08</span>mld w1, W</pre><pre><span>09</span>vld tv1, X[2]</pre><pre><span>10</span>mmpy rv1, w1, tv1</pre><pre><span>11</span>vst rv1, Y[2]</pre></div></div></details><details>
+          <summary>Input 3 &nbsp; · &nbsp; Y[3] = [11, 20, 33]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>10</span>vld tv1, X[3]</pre><pre><span>11</span>mmpy rv1, w1, tv1</pre><pre><span>12</span>vst rv1, Y[3]</pre></div><div><strong>Reload</strong><pre class="load"><span>12</span>mld w1, W</pre><pre><span>13</span>vld tv1, X[3]</pre><pre><span>14</span>mmpy rv1, w1, tv1</pre><pre><span>15</span>vst rv1, Y[3]</pre></div></div></details><details>
+          <summary>Input 4 &nbsp; · &nbsp; Y[4] = [5, 17, 29]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>13</span>vld tv1, X[4]</pre><pre><span>14</span>mmpy rv1, w1, tv1</pre><pre><span>15</span>vst rv1, Y[4]</pre></div><div><strong>Reload</strong><pre class="load"><span>16</span>mld w1, W</pre><pre><span>17</span>vld tv1, X[4]</pre><pre><span>18</span>mmpy rv1, w1, tv1</pre><pre><span>19</span>vst rv1, Y[4]</pre></div></div></details><details>
+          <summary>Input 5 &nbsp; · &nbsp; Y[5] = [-3, -12, -22]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>16</span>vld tv1, X[5]</pre><pre><span>17</span>mmpy rv1, w1, tv1</pre><pre><span>18</span>vst rv1, Y[5]</pre></div><div><strong>Reload</strong><pre class="load"><span>20</span>mld w1, W</pre><pre><span>21</span>vld tv1, X[5]</pre><pre><span>22</span>mmpy rv1, w1, tv1</pre><pre><span>23</span>vst rv1, Y[5]</pre></div></div></details><details>
+          <summary>Input 6 &nbsp; · &nbsp; Y[6] = [-32766, -32766, -32765]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>19</span>vld tv1, X[6]</pre><pre><span>20</span>mmpy rv1, w1, tv1</pre><pre><span>21</span>vst rv1, Y[6]</pre></div><div><strong>Reload</strong><pre class="load"><span>24</span>mld w1, W</pre><pre><span>25</span>vld tv1, X[6]</pre><pre><span>26</span>mmpy rv1, w1, tv1</pre><pre><span>27</span>vst rv1, Y[6]</pre></div></div></details><details>
+          <summary>Input 7 &nbsp; · &nbsp; Y[7] = [-65538, -163845, -294920]</summary>
+          <div class="pair"><div><strong>Retention</strong>
+          <pre class="reuse"><em>Reuse w1</em></pre><pre><span>22</span>vld tv1, X[7]</pre><pre><span>23</span>mmpy rv1, w1, tv1</pre><pre><span>24</span>vst rv1, Y[7]</pre></div><div><strong>Reload</strong><pre class="load"><span>28</span>mld w1, W</pre><pre><span>29</span>vld tv1, X[7]</pre><pre><span>30</span>mmpy rv1, w1, tv1</pre><pre><span>31</span>vst rv1, Y[7]</pre></div></div></details></section><footer>The C++ model counts transfers between shared buffers and the PE array.
+    Each input or weight uses 2 bytes and each output uses 8 bytes.
+    The savings above apply only to weights. No timing or energy model is assumed.</footer>
+    </main></body></html>

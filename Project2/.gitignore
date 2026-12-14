@@ -1,0 +1,8 @@
+/bazel-*
+/results/
+/compiler/results/
+/compiler/build/
+__pycache__/
+*.pyc
+*:Zone.Identifier
+.DS_Store

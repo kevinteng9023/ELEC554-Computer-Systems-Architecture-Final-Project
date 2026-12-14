@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIM | Single-tile trace</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f9;color:#14283a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:30px 22px}
+header,.nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #cbd6df;padding-bottom:12px}
+header,strong{font-weight:650}
+header,small,.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+header span,.label{color:#446076}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em;margin:20px 0 4px}
+p{margin:0 0 16px;color:#415a6e}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 15px}
+button{font:inherit;font-weight:600;background:white;border:1px solid #b8c8d4;border-radius:7px;padding:8px 15px;color:#16334a;cursor:pointer}
+button[aria-pressed=true],#next{color:white;background:#16374e;border-color:#16374e}
+button:focus-visible{outline:3px solid #de8a1e;outline-offset:2px}
+button:disabled{opacity:.38;cursor:default}
+.panel{border:1px solid #d2dfe6;background:#fff;border-radius:14px;padding:22px}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:28px;align-items:center}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;min-width:0;padding:4px 0;min-height:70px;border:1px solid transparent}
+.weight{background:#eef2f6;border-color:#dbe4eb}
+.edge{border-color:#cbdbe6;color:#3a596f}
+.value{font:600 clamp(13px,2.2vw,21px) ui-monospace,monospace;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.tile small{font-size:11px;letter-spacing:.02em}
+.hot{color:#fff;background:#006e67;border-color:#006e67}
+.input{color:#04564e;background:#e0f4ee;border-color:#9fcfc4}
+.out{background:#fff1d5;border-color:#ebc27a;color:#814600}
+.legend{margin-top:13px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:12px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--dot)}
+#equation{font:600 23px/1.4 ui-monospace,monospace;margin:4px 0 8px}
+#detail{min-height:54px;font-size:15px}
+.calc{border-top:1px solid #e1e7ec;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:12px 0;flex-wrap:wrap}
+.calc span{font-size:13px;color:#446076}
+code{font:600 15px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+.calc b{color:#006e67}
+.nav{border-top:1px solid #dce5eb;padding-top:16px;margin-top:18px}
+.nav>div{display:flex;gap:8px}
+footer{font-size:14px;color:#516779;margin-top:15px}
+@media(max-width:800px){main{padding:18px 12px}.layout{grid-template-columns:1fr;gap:20px}.panel{padding:14px}.tile{min-height:54px}#grid{gap:4px}.nav{flex-wrap:wrap}button{padding:7px 11px;font-size:14px}#detail{min-height:0}.legend{gap:7px}header{font-size:10px}.value{font-size:16px}}
+</style>
+<main>
+ <header>ELEC 554 <span>GIM / Linear operations</span></header>
+ <h1>Follow the data through nine PEs</h1>
+ <p>Select an operation and step through the recorded arithmetic. Row and column indices start at zero.</p>
+ <nav aria-label="Operation">
+  <button data-mode="0">mmpy</button><button data-mode="1">mmpyt</button><button data-mode="2">outprod</button>
+ </nav>
+ <section class="panel" aria-label="Dataflow trace">
+  <div class="layout">
+   <div>
+    <div id="grid"></div>
+    <div class="legend"><span style="--dot:#9fcfc4">Input</span><span style="--dot:#006e67">Active PE</span><span id="key" style="--dot:#ebc27a">Running sum</span></div>
+   </div>
+   <div aria-live="polite">
+    <div id="label" class="label"></div>
+    <div id="equation"></div>
+    <p id="detail"></p>
+    <div id="arithmetic"></div>
+   </div>
+  </div>
+  <div class="nav">
+   <strong id="step"></strong>
+   <div><button id="prev">Previous</button><button id="next">Next step</button></div>
+  </div>
+ </section>
+ <footer>These are logical steps, not clock cycles. The amber edge shows intermediate sums until the final step writes the output vector. Edit example.json and run python3 demo.py to regenerate this trace.</footer>
+</main>
+<script>
+const data = __RECORDS__;
+const el = id => document.getElementById(id);
+const tabs = Array.from(document.querySelectorAll('[data-mode]'));
+let mode = 0, step = 0;
+function fmt(v) {return Number(v.toPrecision(5)).toString().replace('-', '−')}
+function factor(v) {return v < 0 ? '(' + fmt(v) + ')' : fmt(v)}
+function cell(label,value,state) {
+  const div = document.createElement('div');
+  div.className = 'tile ' + state;
+  if (label) {
+    const title = document.createElement('small'), number = document.createElement('span');
+    title.textContent = label;
+    number.className = 'value';
+    number.textContent = fmt(value);
+    div.title = label + ' = ' + value;
+    div.append(title,number);
+  }
+  el('grid').append(div);
+}
+function draw() {
+  const stages = data.traces[mode], ops = stages[step], last = step + 1 === stages.length;
+  const fwd = mode===0, back = mode===1, outer = mode===2;
+  tabs.forEach((t,i) => t.setAttribute('aria-pressed',i===mode));
+  el('grid').replaceChildren();
+  for (let i=-1;i<=3;i++) {
+    for (let j=-1;j<=3;j++) {
+      const r = i>=0 && i<3, c = j>=0 && j<3;
+      if (r && c) {
+        const active = outer || (fwd ? j===step : i===step);
+        cell((outer?'G':'W')+'['+i+','+j+']', outer ? ops[3*i+j][5] : data.W[i][j], active?'hot':'weight');
+      } else if (i===-1 && c && !back) {
+        cell('TV['+j+']',data.x[j],outer||j===step?'input':'edge');
+      } else if (j===-1 && r && !fwd) {
+        cell('LV['+i+']',data.delta[i],outer||i===step?'input':'edge');
+      } else if (r && j===3 && fwd) {
+        cell((last?'RV':'sum')+'['+i+']', ops[i][5], 'out');
+      } else if (c && i===3 && back) {
+        cell((last?'BV':'sum')+'['+j+']', ops[j][5], 'out');
+      } else cell('',0,'');
+    }
+  }
+  el('key').hidden = outer;
+  el('key').textContent = last?'Output':'Running sum';
+  el('label').textContent = [last?'Write RV1':'Column '+step+' of W1',last?'Write BV1':'Row '+step+' of W1','Write gradient to W2'][mode];
+  el('equation').textContent = ['RV = W x','BV = Wᵀ δ','G = δ xᵀ'][mode];
+  el('detail').textContent = [
+    'TV['+step+'] feeds column '+step+'. Each row adds one product to its sum, moving from left to right.',
+    'LV['+step+'] feeds row '+step+'. Each column adds one product to its sum, moving from top to bottom.',
+    'Each PE multiplies the left value in its row by the top value in its column. W1 stays unchanged. The grid shows W2.'
+  ][mode];
+  el('arithmetic').replaceChildren();
+  for (const [i,j,old,a,b,y] of ops) {
+    const line = document.createElement('div'), lab = document.createElement('span'), eq = document.createElement('code'), res = document.createElement('b');
+    line.className = 'calc';
+    lab.textContent = outer ? 'G['+i+','+j+']' : (fwd?'Row '+i:'Column '+j);
+    eq.textContent = (outer?'':fmt(old)+' + ') + factor(a)+' × '+factor(b)+' = ';
+    res.textContent = fmt(y);
+    eq.append(res);
+    line.append(lab,eq);
+    el('arithmetic').append(line);
+  }
+  el('step').textContent = outer ? '9 independent products' : 'Step '+(step+1)+' of 3';
+  el('prev').disabled = step===0;
+  el('next').disabled = last;
+  el('next').parentElement.hidden = outer;
+  el('next').parentElement.style.display = outer ? 'none':'flex';
+}
+tabs.forEach((tab,i) => tab.onclick = () => {mode=i; step=0; draw()});
+el('next').onclick = () => {if(step+1<data.traces[mode].length)step++;draw()};
+el('prev').onclick = () => {if(step>0)step--;draw()};
+draw();
+</script>
+</html>

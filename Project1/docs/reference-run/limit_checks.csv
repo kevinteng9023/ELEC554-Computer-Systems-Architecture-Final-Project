@@ -1,0 +1,9 @@
+Case,Program,Limit,Executed,Last PC,Next PC,Stop reason,Exit code,Test result
+hello_exact,hello_rv32i.elf,1710,1710,0x80003324,0x80003328,program_exit,0,PASS
+hello_short,hello_rv32i.elf,1709,1709,0x80003320,0x80003324,instruction_limit,2,PASS
+array_exact,array_sum.elf,25,25,0x80000024,0x80000028,stop_pc,0,PASS
+array_short,array_sum.elf,24,24,0x80000020,0x80000024,instruction_limit,2,PASS
+array_at_entry,array_sum.elf,1,0,N/A,0x80000000,stop_pc,0,PASS
+infinite_loop,infinite_loop.elf,10000,10000,0x80000000,0x80000000,instruction_limit,2,PASS
+one_instruction,infinite_loop.elf,1,1,0x80000000,0x80000000,instruction_limit,2,PASS
+mixed_step_run,infinite_loop.elf,7,7,0x80000000,0x80000000,instruction_limit,2,PASS

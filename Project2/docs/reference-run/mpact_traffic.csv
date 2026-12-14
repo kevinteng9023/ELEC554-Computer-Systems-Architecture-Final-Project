@@ -1,0 +1,9 @@
+K,schedule,instructions,mld,vld,mmpy,vst,weight_elements,input_elements,output_elements,weight_bytes,input_bytes,output_bytes,total_bytes,reference_match
+1,retention,4,1,1,1,1,9,3,3,18,6,24,48,PASS
+1,reload,4,1,1,1,1,9,3,3,18,6,24,48,PASS
+2,retention,7,1,2,2,2,9,6,6,18,12,48,78,PASS
+2,reload,8,2,2,2,2,18,6,6,36,12,48,96,PASS
+4,retention,13,1,4,4,4,9,12,12,18,24,96,138,PASS
+4,reload,16,4,4,4,4,36,12,12,72,24,96,192,PASS
+8,retention,25,1,8,8,8,9,24,24,18,48,192,258,PASS
+8,reload,32,8,8,8,8,72,24,24,144,48,192,384,PASS
